@@ -8,8 +8,13 @@
 */
 
 import router from '@adonisjs/core/services/router'
+// router.on('/').render('pages/home')
 
-router.on('/').render('pages/home')
+router.get('/', 'UrlController.showForm')
+router.post('/shorten', 'UrlController.store')
+router.get('/admin', 'UrlController.index')
+router.get('/:slug', 'UrlController.redirect')
+
 
 /*
   Exemples de routes pour l'Exercice "Raccourcisseur d'URL".

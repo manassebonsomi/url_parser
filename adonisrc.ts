@@ -98,6 +98,7 @@ export default defineConfig({
   ],
 
   assetsBundler: false,
+
   hooks: {
     onBuildStarting: [() => import('@adonisjs/vite/build_hook')],
   },

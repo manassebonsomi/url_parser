@@ -96,3 +96,89 @@
   FIN DU BLOC EXPLICATIF. Laissez ce fichier commenté tant que vous
   n'avez pas besoin d'exécuter le controller.
 */
+
+import { HttpContextContract } from '@ioc:Adonis/Core/HttpContext'
+import generateSlug from 'App/Helpers/generateSlug'
+import QRCode from 'qrcode'
+
+/**
+ * Stockage en mémoire (simulation de persistence)
+ * ⚠️ perdu au redémarrage
+ */
+type UrlEntry = {
+  originalUrl: string
+  slug: string
+}
+
+const store: UrlEntry[] = []
+
+export default class UrlController {
+
+  /**
+   * GET /
+   * Affiche le formulaire
+   */
+  public async showForm({ view }: HttpContextContract) {
+    return view.render('url.index', { result: null })
+  }
+
+  /**
+   * POST /shorten
+   * Traite le formulaire
+   */
+  public async store({ request, view }: HttpContextContract) {
+    const originalUrl = request.input('url')
+
+    if (!originalUrl) {
+      return view.render('url.index', {
+        result: { error: 'URL invalide' }
+      })
+    }
+
+    const slug = generateSlug()
+
+    // Sauvegarde en mémoire
+    store.push({ originalUrl, slug })
+
+    const shortUrl = `${request.protocol()}://${request.hostname()}/${slug}`
+
+    let qrDataUrl = null
+    try {
+      qrDataUrl = await QRCode.toDataURL(shortUrl, { width: 256 })
+    } catch (error) {
+      console.error('Erreur QR:', error)
+    }
+
+    const result = {
+      originalUrl,
+      shortUrl,
+      slug,
+      qrDataUrl
+    }
+
+    return view.render('url.index', { result })
+  }
+
+  /**
+   * GET /admin
+   * Liste toutes les URLs
+   */
+  public async index({ view }: HttpContextContract) {
+    return view.render('url.list', { urls: store })
+  }
+
+  /**
+   * GET /:slug
+   * Redirection
+   */
+  public async redirect({ params, response }: HttpContextContract) {
+    const entry = store.find((u) => u.slug === params.slug)
+
+    if (!entry) {
+      return response.status(404).send('URL non trouvée')
+    }
+
+    return response.redirect(entry.originalUrl)
+  }
+}
+
