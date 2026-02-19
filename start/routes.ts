@@ -22,7 +22,7 @@ router.get('/admin', [UrlController, 'index'])
 router.get('/:slug', [UrlController, 'redirect'])
 
 // 5) Route de suppression
-router.delete('/urls/:slug', [UrlController, 'destroy'])
+router.delete('/urls/:slug', [UrlController, 'destroy']).as('urls.destroy')
 
 
 

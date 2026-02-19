@@ -1,6 +1,36 @@
-@layout('layout')
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>QR URL Shortener</title>
+  
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <style>
+    body {
+      background-color: #f3f4f6; /* Fond gris clair */
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
 
-@section('body')
+  <nav class="bg-indigo-600 text-white shadow-lg">
+    <div class="max-w-6xl mx-auto px-4">
+      <div class="flex justify-between items-center h-16">
+        <div class="flex items-center space-x-2">
+          <span class="text-2xl font-bold tracking-tight">QR<span class="text-indigo-200">Short</span></span>
+        </div>
+        
+        <div class="flex space-x-6 font-medium">
+          <a href="/" class="hover:text-indigo-200 transition">Accueil</a>
+          <a href="/amin" class="hover:text-indigo-200 transition">Liste</a>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <main class="flex-grow">
 <div class="max-w-4xl mx-auto py-12">
   <div class="flex justify-between items-center mb-8">
     <h1 class="text-2xl font-bold">Historique des URLs</h1>
@@ -35,7 +65,9 @@
               </span>
             </td>
             <td class="px-5 py-5 border-b">
-              <form action="{{ route('UrlController.destroy', { slug: url.slug }) }}?_method=DELETE" method="POST">
+              <form action="{{ route('urls.destroy', { slug: url.slug }) }}" method="POST">
+                <input type="hidden" name="_method" value="DELETE">
+                <input type="hidden" name="_csrf" value="{{ csrfToken }}">
                 {{ csrfField() }}
                 <button type="submit" class="text-red-600 hover:text-red-900 font-medium">Supprimer</button>
               </form>
@@ -53,4 +85,11 @@
     </table>
   </div>
 </div>
-@endsection
+</main>
+
+  <footer class="bg-white border-t py-6 text-center text-gray-500 text-sm">
+    <p>&copy; 2025 - Projet Raccourcisseur d'URL & QR Code - Exercice AdonisJS</p>
+  </footer>
+
+</body>
+</html>

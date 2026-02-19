@@ -143,10 +143,16 @@ export default class UrlController {
       createdAt: new Date().toLocaleString(),
       clicks: 0
     }
+   
     urlsStorage.push(newEntry)
 
     // Rendu avec le résultat
-    return view.render('url/index', { result: newEntry })
+    return view.render('url/index', {
+      shortUrl,
+      qrImageUrl,
+      createdAt: new Date().toLocaleString(),
+      clicks: 0
+    })
   }
 
   /**
