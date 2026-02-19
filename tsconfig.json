@@ -3,9 +3,10 @@
   "compilerOptions": {
     "rootDir": "./",
     "outDir": "./build",
-    "baseUrl": ".",
     "paths": {
-      "App/*": ["./app/*"]
+      "App/*": ["./app/*"],
+      "Contracts/*": ["./contracts/*"],
+      "Database/*": ["./database/*"]
     }
   }
 }

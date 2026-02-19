@@ -1,42 +1,39 @@
-@extends('layout')
+@layout('layout')
 
-@section('content')
+@section('body')
+<div class="max-w-xl mx-auto py-12">
+  <h1 class="text-3xl font-bold mb-6 text-center text-blue-700">Raccourcisseur d'URL</h1>
 
-<h1>Raccourcisseur d’URL</h1>
+  <div class="bg-white p-6 rounded-lg shadow-lg border">
+    <form action="/shorten" method="POST" class="flex flex-col gap-4">
+      {{ csrfField() }}
+      <input 
+        type="url" 
+        name="url" 
+        placeholder="Collez votre lien ici (ex: google.com)" 
+        required
+        class="border-2 border-gray-300 p-3 rounded-md focus:border-blue-500 outline-none"
+      >
+      <button type="submit" class="bg-blue-600 text-white font-bold py-3 rounded-md hover:bg-blue-700">
+        Raccourcir & Générer QR
+      </button>
+    </form>
 
-<form method="POST" action="/shorten">
-  @csrf
-  <input
-    type="text"
-    name="url"
-    placeholder="Entrez une URL"
-    style="width: 400px; padding: 8px"
-  />
-  <button type="submit">Raccourcir</button>
-</form>
+    @if(result)
+      <div class="mt-10 border-t pt-6 text-center">
+        <h2 class="text-xl font-semibold mb-4 text-green-600">Félicitations !</h2>
+        
+        <p class="mb-2">Lien raccourci :</p>
+        <a href="{{ result.shortUrl }}" target="_blank" class="text-blue-600 underline font-mono text-lg">
+          {{ result.shortUrl }}
+        </a>
 
-@if(result)
-
-  @if(result.error)
-    <p style="color:red">{{ result.error }}</p>
-  @else
-    <hr>
-
-    <p><strong>URL originale :</strong></p>
-    <p>{{ result.originalUrl }}</p>
-
-    <p><strong>URL raccourcie :</strong></p>
-    <a href="{{ result.shortUrl }}" target="_blank">
-      {{ result.shortUrl }}
-    </a>
-
-    @if(result.qrDataUrl)
-      <p><strong>QR Code :</strong></p>
-      <img src="{{ result.qrDataUrl }}" width="150" />
+        <div class="mt-6">
+          <p class="text-sm text-gray-500 mb-2 font-semibold">Votre QR Code :</p>
+          <img src="{{ result.qrImageUrl }}" alt="QR Code" class="mx-auto border p-2">
+        </div>
+      </div>
     @endif
-
-  @endif
-
-@endif
-
+  </div>
+</div>
 @endsection

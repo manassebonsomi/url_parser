@@ -6,14 +6,24 @@
 | The routes file is used for defining the HTTP routes.
 |
 */
-
 import router from '@adonisjs/core/services/router'
-// router.on('/').render('pages/home')
+const UrlController = () => import('#controllers/Http/UrlController')
 
-router.get('/', 'UrlController.showForm')
-router.post('/shorten', 'UrlController.store')
-router.get('/admin', 'UrlController.index')
-router.get('/:slug', 'UrlController.redirect')
+// 1) Route qui affiche le formulaire
+router.get('/', [UrlController, 'showForm'])
+
+// 2) Route qui reçoit le formulaire
+router.post('/shorten', [UrlController, 'store'])
+
+// 3) Route d'administration / listing
+router.get('/admin', [UrlController, 'index'])
+
+// 4) Route dynamique de redirection (doit être vers la fin car elle capture tout après /)
+router.get('/:slug', [UrlController, 'redirect'])
+
+// 5) Route de suppression
+router.delete('/urls/:slug', [UrlController, 'destroy'])
+
 
 
 /*

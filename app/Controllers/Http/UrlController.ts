@@ -97,88 +97,91 @@
   n'avez pas besoin d'exécuter le controller.
 */
 
-import { HttpContextContract } from '@ioc:Adonis/Core/HttpContext'
-import generateSlug from 'App/Helpers/generateSlug'
+import { HttpContext } from '@adonisjs/core/http'
+import generateSlug from '#helpers/generateSlug'
 import QRCode from 'qrcode'
 
-/**
- * Stockage en mémoire (simulation de persistence)
- * ⚠️ perdu au redémarrage
- */
-type UrlEntry = {
-  originalUrl: string
-  slug: string
-}
-
-const store: UrlEntry[] = []
+// Stockage en mémoire pour l'exercice
+const urlsStorage: any[] = []
 
 export default class UrlController {
-
   /**
-   * GET /
-   * Affiche le formulaire
+   * showForm (GET /)
+   * Affiche le formulaire de saisie
    */
-  public async showForm({ view }: HttpContextContract) {
-    return view.render('url.index', { result: null })
+  public async showForm({ view }: HttpContext) {
+    return view.render('url/index', { result: null })
   }
 
   /**
-   * POST /shorten
-   * Traite le formulaire
+   * store (POST /shorten)
+   * Traite la création de l'URL courte et du QR Code
    */
-  public async store({ request, view }: HttpContextContract) {
-    const originalUrl = request.input('url')
+  public async store({ request, view }: HttpContext) {
+    let original = request.input('url')
 
-    if (!originalUrl) {
-      return view.render('url.index', {
-        result: { error: 'URL invalide' }
-      })
+    // Validation/Normalisation simple
+    if (!original.startsWith('http://') && !original.startsWith('https://')) {
+      original = 'https://' + original
     }
 
-    const slug = generateSlug()
+    // Génération du slug via le Helper
+    const slug = generateSlug(6)
 
-    // Sauvegarde en mémoire
-    store.push({ originalUrl, slug })
+    // Préparation de l'URL courte
+    const shortUrl = `${request.protocol()}://${request.host()}/${slug}`
 
-    const shortUrl = `${request.protocol()}://${request.hostname()}/${slug}`
+    // Génération du QR Code
+    const qrImageUrl = await QRCode.toDataURL(shortUrl)
 
-    let qrDataUrl = null
-    try {
-      qrDataUrl = await QRCode.toDataURL(shortUrl, { width: 256 })
-    } catch (error) {
-      console.error('Erreur QR:', error)
-    }
-
-    const result = {
-      originalUrl,
+    // Persistance en mémoire
+    const newEntry = {
+      originalUrl: original,
       shortUrl,
       slug,
-      qrDataUrl
+      qrImageUrl,
+      createdAt: new Date().toLocaleString(),
+      clicks: 0
     }
+    urlsStorage.push(newEntry)
 
-    return view.render('url.index', { result })
+    // Rendu avec le résultat
+    return view.render('url/index', { result: newEntry })
   }
 
   /**
-   * GET /admin
-   * Liste toutes les URLs
+   * index (GET /admin)
+   * Liste toutes les URLs créées
    */
-  public async index({ view }: HttpContextContract) {
-    return view.render('url.list', { urls: store })
+  public async index({ view }: HttpContext) {
+    return view.render('url/list', { urls: urlsStorage })
   }
 
   /**
-   * GET /:slug
-   * Redirection
+   * redirect (GET /:slug)
+   * Redirige vers l'URL originale
    */
-  public async redirect({ params, response }: HttpContextContract) {
-    const entry = store.find((u) => u.slug === params.slug)
+  public async redirect({ params, response }: HttpContext) {
+    const entry = urlsStorage.find((u) => u.slug === params.slug)
 
-    if (!entry) {
-      return response.status(404).send('URL non trouvée')
+    if (entry) {
+      entry.clicks++ // Incrémenter le compteur de clics
+      return response.redirect(entry.originalUrl)
     }
 
-    return response.redirect(entry.originalUrl)
+    return response.notFound('URL non trouvée')
+  }
+
+  /**
+   * destroy (DELETE /urls/:slug)
+   * Supprime une entrée
+   */
+  public async destroy({ params, response }: HttpContext) {
+    const index = urlsStorage.findIndex((u) => u.slug === params.slug)
+    if (index !== -1) {
+      urlsStorage.splice(index, 1)
+    }
+    return response.redirect().toRoute('UrlController.index')
   }
 }
 
