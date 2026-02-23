@@ -13,9 +13,9 @@
     }
   </style>
 </head>
-<body class="min-h-screen flex flex-col">
+<body class="min-h-screen flex flex-col justify-center">
 
-  <nav class="bg-indigo-600 text-white shadow-lg">
+<nav class="bg-indigo-600 text-white shadow-lg">
     <div class="max-w-6xl mx-auto px-4">
       <div class="flex justify-between items-center h-16">
         <div class="flex items-center space-x-2">
@@ -24,54 +24,27 @@
         
         <div class="flex space-x-6 font-medium">
           <a href="/" class="hover:text-indigo-200 transition">Accueil</a>
-          <a href="/admin" class="hover:text-indigo-200 transition">Liste</a>
+          <a href="/goToUrl" class="hover:text-indigo-200 transition">Liste</a>
         </div>
       </div>
     </div>
   </nav>
 
-  <main class="flex-grow">
-<div class="max-w-xl mx-auto py-12">
-  <h1 class="text-3xl font-bold mb-6 text-center text-blue-700">Raccourcisseur d'URL</h1>
-
-  <div class="bg-white p-6 rounded-lg shadow-lg border">
-    <form action="/shorten" method="POST" class="flex flex-col gap-4">
-      {{ csrfField() }}
-      <input 
-        type="url" 
-        name="url" 
-        placeholder="Collez votre lien ici (ex: google.com)" 
-        required
-        class="border-2 border-gray-300 p-3 rounded-md focus:border-blue-500 outline-none"
-      >
-      <button type="submit" class="bg-blue-600 text-white font-bold py-3 rounded-md hover:bg-blue-700">
-        Raccourcir & Générer QR
-      </button>
-    </form>
-
-    @if(shortUrl)
-      <div class="mt-10 border-t pt-6 text-center">
-        <h2 class="text-xl font-semibold mb-4 text-green-600">Félicitations !</h2>
-        
-        <p class="mb-2">Lien raccourci :</p>
-        <a href="{{ shortUrl }}" target="_blank" class="text-blue-600 underline font-mono text-lg">
-          {{ shortUrl }}
-        </a>
-
-        <div class="mt-6">
-          <p class="text-sm text-gray-500 mb-2 font-semibold">Votre QR Code :</p>
-          <img src="{{ qrImageUrl }}" alt="QR Code" class="mx-auto border p-2">
-        </div>
-      </div>
-    @endif
-  </div>
+<div class="max-w-lg mx-auto mt-10 p-6 bg-white rounded-lg shadow">
+  <h2 class="text-2xl font-bold mb-4">Créer un raccourci</h2>
+  <form action="/shorten" method="POST">
+    {{ csrfField() }}
+    <div class="mb-4">
+      <label>Entrez URL complète</label>
+      <input type="url" name="url" required class="w-full border p-2">
+    </div>
+    <div class="mb-4">
+      <label>Entrer le shorturl au choix (Slug)</label>
+      <input type="text" name="short_slug" required class="w-full border p-2">
+    </div>
+    <button type="submit" class="bg-blue-500 text-white px-4 py-2 rounded">Envoyer l'URL</button>
+  </form>
 </div>
-
-</main>
-
-  <footer class="bg-white border-t py-6 text-center text-gray-500 text-sm">
-    <p>&copy; 2025 - Projet Raccourcisseur d'URL & QR Code - Exercice AdonisJS</p>
-  </footer>
 
 </body>
 </html>

@@ -9,20 +9,19 @@
 import router from '@adonisjs/core/services/router'
 const UrlController = () => import('#controllers/Http/UrlController')
 
-// 1) Route qui affiche le formulaire
 router.get('/', [UrlController, 'showForm'])
-
-// 2) Route qui reçoit le formulaire
 router.post('/shorten', [UrlController, 'store'])
 
-// 3) Route d'administration / listing
-router.get('/admin', [UrlController, 'index'])
+router.get('/goToUrl', [UrlController, 'goToUrl']).as('UrlController.goToUrl')
+router.post('/search', [UrlController, 'handleSearch']).as('go.search')
 
-// 4) Route dynamique de redirection (doit être vers la fin car elle capture tout après /)
+router.get('/urls/:id/edit', [UrlController, 'edit']).as('UrlController.edit') 
+router.put('/urls/:id', [UrlController, 'update']).as('UrlController.update')   
+
+router.delete('/urls/:id', [UrlController, 'destroy']).as('UrlController.destroy')
+
 router.get('/:slug', [UrlController, 'redirect'])
 
-// 5) Route de suppression
-router.delete('/urls/:slug', [UrlController, 'destroy']).as('urls.destroy')
 
 
 
