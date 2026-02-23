@@ -105,18 +105,15 @@ import QRCode from 'qrcode'
 const urlsStorage: any[] = []
 
 export default class UrlController {
-  /**
-   * showForm (GET /)
-   * Affiche le formulaire de saisie
-   */
+ 
+   // Affiche le formulaire de saisie
+  
   public async showForm({ view }: HttpContext) {
     return view.render('url/index', { result: null })
   }
 
-  /**
-   * store (POST /shorten)
-   * Traite la création de l'URL courte et du QR Code
-   */
+   // Traite la création de l'URL courte et du QR Code
+ 
   public async store({ request, view }: HttpContext) {
     let original = request.input('url')
 
@@ -155,18 +152,14 @@ export default class UrlController {
     })
   }
 
-  /**
-   * index (GET /admin)
-   * Liste toutes les URLs créées
-   */
+  
+   // Liste toutes les URLs créées
   public async index({ view }: HttpContext) {
     return view.render('url/list', { urls: urlsStorage })
   }
 
-  /**
-   * redirect (GET /:slug)
-   * Redirige vers l'URL originale
-   */
+   // Redirige vers l'URL originale
+
   public async redirect({ params, response }: HttpContext) {
     const entry = urlsStorage.find((u) => u.slug === params.slug)
 
@@ -178,10 +171,8 @@ export default class UrlController {
     return response.notFound('URL non trouvée')
   }
 
-  /**
-   * destroy (DELETE /urls/:slug)
-   * Supprime une entrée
-   */
+
+   // Supprime une entrée
   public async destroy({ params, response }: HttpContext) {
     const index = urlsStorage.findIndex((u) => u.slug === params.slug)
     if (index !== -1) {
