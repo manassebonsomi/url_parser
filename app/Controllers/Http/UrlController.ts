@@ -101,37 +101,27 @@ import { HttpContext } from '@adonisjs/core/http'
 import generateSlug from '#helpers/generateSlug'
 import QRCode from 'qrcode'
 
-// Stockage en mémoire pour l'exercice
 const urlsStorage: any[] = []
 
 export default class UrlController {
- 
-   // Affiche le formulaire de saisie
   
   public async showForm({ view }: HttpContext) {
     return view.render('url/index', { result: null })
   }
-
-   // Traite la création de l'URL courte et du QR Code
  
   public async store({ request, view }: HttpContext) {
     let original = request.input('url')
 
-    // Validation/Normalisation simple
     if (!original.startsWith('http://') && !original.startsWith('https://')) {
       original = 'https://' + original
     }
 
-    // Génération du slug via le Helper
     const slug = generateSlug(6)
 
-    // Préparation de l'URL courte
     const shortUrl = `${request.protocol()}://${request.host()}/${slug}`
 
-    // Génération du QR Code
     const qrImageUrl = await QRCode.toDataURL(shortUrl)
 
-    // Persistance en mémoire
     const newEntry = {
       originalUrl: original,
       shortUrl,
@@ -159,12 +149,11 @@ export default class UrlController {
   }
 
    // Redirige vers l'URL originale
-
   public async redirect({ params, response }: HttpContext) {
     const entry = urlsStorage.find((u) => u.slug === params.slug)
 
     if (entry) {
-      entry.clicks++ // Incrémenter le compteur de clics
+      entry.clicks++
       return response.redirect(entry.originalUrl)
     }
 

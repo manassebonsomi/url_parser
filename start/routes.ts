@@ -16,7 +16,7 @@ router.get('/', [UrlController, 'showForm'])
 router.post('/shorten', [UrlController, 'store'])
 
 // 3) Route d'administration / listing
-router.get('/admin', [UrlController, 'index'])
+router.get('/list-urls', [UrlController, 'index'])
 
 // 4) Route dynamique de redirection (doit être vers la fin car elle capture tout après /)
 router.get('/:slug', [UrlController, 'redirect'])

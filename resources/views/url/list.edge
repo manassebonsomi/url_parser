@@ -36,9 +36,8 @@
               </span>
             </td>
             <td class="px-5 py-5 border-b">
-              <form action="{{ route('urls.destroy', { slug: url.slug }) }}" method="POST">
+              <form action="{{ route('urls.destroy', { slug: url.slug }) }}?_method=DELETE" method="POST">
                 {{csrfField()}}
-                {{method('DELETE')}}
                 <button type="submit" class="text-red-600 hover:text-red-900 font-medium">Supprimer</button>
               </form>
             </td>
