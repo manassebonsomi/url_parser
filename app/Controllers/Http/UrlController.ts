@@ -1,6 +1,5 @@
 import type { HttpContext } from '@adonisjs/core/http'
 // import { nanoid } from 'nanoid'
-import generateSlug from '#helpers/generateSlug'
 import Url from '#models/url'
 import QRCode from 'qrcode'
 

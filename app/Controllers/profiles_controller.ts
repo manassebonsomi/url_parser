@@ -2,32 +2,6 @@ import { HttpContext } from '@adonisjs/core/http'
 import vine from '@vinejs/vine'
 import speakeasy from 'speakeasy'
 import QRCode from 'qrcode'
-import User from '#models/user'
-import { registerValidator } from '#validators/register'
-
-type ValidationErrorItem = {
-  field: string
-  message: string
-}
-
-function normalizeErrors(error: unknown): ValidationErrorItem[] {
-  const maybeMessages = (error as { messages?: unknown })?.messages
-  if (Array.isArray(maybeMessages)) {
-    return maybeMessages as ValidationErrorItem[]
-  }
-  const nested = (maybeMessages as { errors?: unknown })?.errors
-  if (Array.isArray(nested)) {
-    return nested as ValidationErrorItem[]
-  }
-  return []
-}
-
-function mapErrors(errors: ValidationErrorItem[]) {
-  return errors.reduce<Record<string, string>>((acc, item) => {
-    acc[item.field] = item.message
-    return acc
-  }, {})
-}
 
 
 export default class ProfilesController {
