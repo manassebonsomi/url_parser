@@ -28,12 +28,12 @@
       <div class="bg-white p-8 rounded-xl shadow-sm border border-gray-200">
         <h3 class="text-lg font-bold text-gray-800 mb-6">Paramètres du compte</h3>
         
-        <form action="" method="POST" class="space-y-4">
+        <form action="{{ route('profile.update') }}?_method=PUT" method="POST" class="space-y-4">
           {{ csrfField() }}
           
           <div>
             <label class="block text-sm font-medium text-gray-700">Nom Complet</label>
-            <input type="text" name="ame" value="{{ old('name') || user.name }}" 
+            <input type="text" name="name" value="{{ old('name') || user.name }}" 
               class="mt-1 block w-full border border-gray-300 rounded-md p-2 focus:ring-indigo-500 focus:border-indigo-500">
             @if(flashMessages.has('errors.name'))
               <p class="text-red-500 text-xs mt-1">{{ flashMessages.get('errors.name') }}</p>
