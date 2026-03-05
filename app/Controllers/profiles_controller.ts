@@ -91,7 +91,8 @@ async deactivateMfa({ request, response, auth, session }: HttpContext) {
       return response.redirect().toRoute('profile.show')
     }
     return response.redirect().back()
-  } */
+  } 
+  */
 
   async toggleMfa({ auth, response, session }: HttpContext) {
     const user = auth.user!
