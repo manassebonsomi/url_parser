@@ -2,6 +2,33 @@ import { HttpContext } from '@adonisjs/core/http'
 import vine from '@vinejs/vine'
 import speakeasy from 'speakeasy'
 import QRCode from 'qrcode'
+import User from '#models/user'
+import { registerValidator } from '#validators/register'
+
+type ValidationErrorItem = {
+  field: string
+  message: string
+}
+
+function normalizeErrors(error: unknown): ValidationErrorItem[] {
+  const maybeMessages = (error as { messages?: unknown })?.messages
+  if (Array.isArray(maybeMessages)) {
+    return maybeMessages as ValidationErrorItem[]
+  }
+  const nested = (maybeMessages as { errors?: unknown })?.errors
+  if (Array.isArray(nested)) {
+    return nested as ValidationErrorItem[]
+  }
+  return []
+}
+
+function mapErrors(errors: ValidationErrorItem[]) {
+  return errors.reduce<Record<string, string>>((acc, item) => {
+    acc[item.field] = item.message
+    return acc
+  }, {})
+}
+
 
 export default class ProfilesController {
  
@@ -41,8 +68,39 @@ export default class ProfilesController {
     return response.redirect().back()
   }
 
+  async update({ request, response, auth, session }: HttpContext) {
+    const user = auth.user!
+    
+    const profileSchema = vine.compile(
+      vine.object({
+        name: vine.string().minLength(3).maxLength(100),
+        email: vine.string().email().unique({ 
+          table: 'users', 
+          column: 'email', 
+          filter: (db) => db.whereNot('id', user.id) 
+        }),
+      })
+    )
+
+    try {
+      const data = await request.validateUsing(profileSchema)
+
+      user.merge(data)
+      await user.save()
+
+      session.flash('success', 'Profil mis à jour avec succès.')
+      return response.redirect().back()
+      
+    } catch (error) {
+      session.flash('error', 'Erreur lors de la mise à jour du profil.')
+      return response.redirect().back()
+    }
+  }
+
+
+
   // Valide le premier code
-  /*
+ /*
   async confirmMfa({ request, response, auth, session }: HttpContext) {
     const { code, secret } = request.only(['code', 'secret'])
     
@@ -78,11 +136,12 @@ export default class ProfilesController {
     console.log('Code invalide. Réessayez le scan.')
     return response.redirect().back()
   }
-*/
+  */
+
 
 
  // Désactiver MFA
-  /*
+ /*
 async deactivateMfa({ request, response, auth, session }: HttpContext) {
     const user = auth.user!
     const { code } = request.only(['code'])
@@ -102,7 +161,7 @@ async deactivateMfa({ request, response, auth, session }: HttpContext) {
       return response.redirect().toRoute('profile.show')
     }
     return response.redirect().back()
-  } 
+  }
   */
 
   /*
@@ -136,5 +195,4 @@ async deactivateMfa({ request, response, auth, session }: HttpContext) {
     
   }
   */
-
 }
