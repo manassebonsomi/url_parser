@@ -31,7 +31,18 @@ export default class ProfilesController {
     })
   }
 
+  async toggleMfa({ auth, response, session }: HttpContext) {
+    const user = auth.user!
+    user.isMfaEnabled = !user.isMfaEnabled
+    await user.save()
+
+    const msg = user.isMfaEnabled ? 'activé' : 'désactivé'
+    session.flash('success', `MFA ${msg} avec succès.`)
+    return response.redirect().back()
+  }
+
   // Valide le premier code
+  /*
   async confirmMfa({ request, response, auth, session }: HttpContext) {
     const { code, secret } = request.only(['code', 'secret'])
     
@@ -67,7 +78,7 @@ export default class ProfilesController {
     console.log('Code invalide. Réessayez le scan.')
     return response.redirect().back()
   }
-
+*/
 
 
  // Désactiver MFA
@@ -93,16 +104,6 @@ async deactivateMfa({ request, response, auth, session }: HttpContext) {
     return response.redirect().back()
   } 
   */
-
-  async toggleMfa({ auth, response, session }: HttpContext) {
-    const user = auth.user!
-    user.isMfaEnabled = !user.isMfaEnabled
-    await user.save()
-
-    const msg = user.isMfaEnabled ? 'activé' : 'désactivé'
-    session.flash('success', `MFA ${msg} avec succès.`)
-    return response.redirect().back()
-  }
 
   /*
   async update({ request, response, auth, session }: HttpContext) {
