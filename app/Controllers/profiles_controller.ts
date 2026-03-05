@@ -71,6 +71,7 @@ export default class ProfilesController {
 
 
  // Désactiver MFA
+  /*
 async deactivateMfa({ request, response, auth, session }: HttpContext) {
     const user = auth.user!
     const { code } = request.only(['code'])
@@ -90,7 +91,7 @@ async deactivateMfa({ request, response, auth, session }: HttpContext) {
       return response.redirect().toRoute('profile.show')
     }
     return response.redirect().back()
-  }
+  } */
 
   async toggleMfa({ auth, response, session }: HttpContext) {
     const user = auth.user!
