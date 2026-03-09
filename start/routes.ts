@@ -1,9 +1,9 @@
 import router from '@adonisjs/core/services/router'
 import { middleware } from '#start/kernel'
 
-const AuthController = () => import('#controllers/auth_controller')
-const UrlController = () => import('#controllers/urls_controller')
-const ProfilesController = () => import('#controllers/profiles_controller')
+const AuthController = () => import("../app/Controllers/auth_controller.js")
+const UrlController = () => import("../app/Controllers/urls_controller.js")
+const ProfilesController = () => import("../app/Controllers/profiles_controller.js")
 
 router.get('/', [AuthController, 'Accueil'])
 router.get('/login', [AuthController, 'showLogin']).as('auth.login')

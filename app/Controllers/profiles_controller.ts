@@ -2,6 +2,7 @@ import { HttpContext } from '@adonisjs/core/http'
 import vine from '@vinejs/vine'
 import speakeasy from 'speakeasy'
 import QRCode from 'qrcode'
+import User from '#models/user'
 
 
 export default class ProfilesController {
@@ -44,33 +45,39 @@ export default class ProfilesController {
 
   async update({ request, response, auth, session }: HttpContext) {
     const user = auth.user!
-    
-    const profileSchema = vine.compile(
+    const userId = user.id
+
+    const profileSchema =  vine.compile(
       vine.object({
-        name: vine.string().minLength(3).maxLength(100),
-        email: vine.string().email().unique({ 
-          table: 'users', 
-          column: 'email', 
-          filter: (db) => db.whereNot('id', user.id) 
-        }),
+        name: vine.string().trim().minLength(3).maxLength(100),
+        email: vine.string().trim().email()
       })
     )
 
     try {
       const data = await request.validateUsing(profileSchema)
+      const existingUser = await User.query()
+        .where('email', data.email)
+        .whereNot('id', userId)
+        .first()
+
+      if (existingUser) {
+        session.flash('error', 'Cet email est déjà utilisé par un autre compte.')
+        session.flash('errors', { email: 'Cet email est déjà pris.' })
+        return response.redirect().back()
+      }
 
       user.merge(data)
       await user.save()
 
       session.flash('success', 'Profil mis à jour avec succès.')
       return response.redirect().back()
-      
+
     } catch (error) {
-      session.flash('error', 'Erreur lors de la mise à jour du profil.')
+      session.flash('error', 'Une erreur technique est survenue lors de la sauvegarde.')
       return response.redirect().back()
     }
   }
-
 
 
   // Valide le premier code
